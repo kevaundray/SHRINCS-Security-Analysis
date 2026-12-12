@@ -182,6 +182,8 @@ structure Valid (hsf : ℕ) (S : Structure) : Prop extends TreeValid hsf S where
   leafSelect_isSome : ∀ q, (S.leafSelect q).isSome ↔ q < S.anchors.card
   leafSelect_mem : ∀ q v, S.leafSelect q = some v → v ∈ S.anchors
   leafSelect_injective : ∀ q q' v, S.leafSelect q = some v → S.leafSelect q' = some v → q = q'
+  /-- The structure tag fits the 32-bit payload of `SF_WOTS_C_PRF` addresses. -/
+  tag_lt : S.tag < 2 ^ 32
 
 theorem internal_subset_nodes {S : Structure} {v : Node} (h : v ∈ S.internal) : v ∈ S.nodes :=
   mem_nodes.2 (Or.inr h)
@@ -431,10 +433,10 @@ def Descriptor.toStructure : Descriptor → Structure
   | ⟨.balanced, D⟩ => ⟨bxmssAnchors D, bxmssInternal D, bxmssLeafSelect D,
       structureTag .balanced D⟩
 
-/-- Admissible descriptors (Section 2.5): `1 ≤ depth ≤ hsf` for UXMSS; `1 ≤ depth ≤ 64` (the
-node-index bound) and `depth ≤ hsf` for BXMSS. -/
+/-- Admissible descriptors (Section 2.5): `1 ≤ depth ≤ hsf` and `depth < 2^16` for UXMSS;
+`1 ≤ depth ≤ 64` (the node-index bound) and `depth ≤ hsf` for BXMSS. -/
 def Descriptor.Admissible (hsf : ℕ) : Descriptor → Prop
-  | ⟨.unbalanced, D⟩ => 1 ≤ D ∧ D ≤ hsf
+  | ⟨.unbalanced, D⟩ => 1 ≤ D ∧ D ≤ hsf ∧ D < 2 ^ 16
   | ⟨.balanced, D⟩ => 1 ≤ D ∧ D ≤ 64 ∧ D ≤ hsf
 
 /-- The number of anchors `L`: `depth + 1` for UXMSS, `2^depth` for BXMSS (Lemma 3.1). -/
@@ -448,7 +450,7 @@ theorem Descriptor.card_anchors (desc : Descriptor) :
   · exact card_bxmssAnchors D
 
 /-- **UXMSS is a valid structure.** -/
-theorem uxmss_valid {hsf D : ℕ} (hD : 1 ≤ D) (hDh : D ≤ hsf) :
+theorem uxmss_valid {hsf D : ℕ} (hD : 1 ≤ D) (hDh : D ≤ hsf) (hD16 : D < 2 ^ 16) :
     (Descriptor.toStructure ⟨.unbalanced, D⟩).Valid hsf where
   disjoint := by
     refine Finset.disjoint_left.2 fun v ha hi => ?_
@@ -500,6 +502,9 @@ theorem uxmss_valid {hsf D : ℕ} (hD : 1 ≤ D) (hDh : D ≤ hsf) :
     simp only [Descriptor.toStructure, uxmssLeafSelect] at h h'
     split_ifs at h h' <;> simp only [Option.some.injEq] at h h' <;>
       subst h <;> simp only [Node.mk.injEq] at h' <;> omega
+  tag_lt := by
+    simp [Descriptor.toStructure, structureTag, Shape.toCode]
+    omega
 
 /-- **BXMSS is a valid structure.** -/
 theorem bxmss_valid {hsf D : ℕ} (hD : 1 ≤ D) (hD64 : D ≤ 64) (hDh : D ≤ hsf) :
@@ -566,13 +571,16 @@ theorem bxmss_valid {hsf D : ℕ} (hD : 1 ≤ D) (hD64 : D ≤ 64) (hDh : D ≤ 
     subst h
     simp only [Node.mk.injEq] at h'
     omega
+  tag_lt := by
+    simp [Descriptor.toStructure, structureTag, Shape.toCode]
+    omega
 
 /-- **The prescribed shapes are valid structures**: every admissible descriptor denotes a
 valid structure. -/
 theorem Descriptor.valid {hsf : ℕ} {desc : Descriptor} (h : desc.Admissible hsf) :
     desc.toStructure.Valid hsf := by
   rcases desc with ⟨_ | _, D⟩
-  · exact uxmss_valid h.1 h.2
+  · exact uxmss_valid h.1 h.2.1 h.2.2
   · exact bxmss_valid h.1 h.2.1 h.2.2
 
 end ShrincsSecurity.Scheme
