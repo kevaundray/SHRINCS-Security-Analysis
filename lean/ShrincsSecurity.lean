@@ -47,3 +47,4 @@ public import ShrincsSecurity.Concrete.Sharp.All
 public import ShrincsSecurity.Ideal.Theorem
 public import ShrincsSecurity.Ideal.Extend.Theorem
 public import ShrincsSecurity.Ideal.Extend.TheoremAll
+public import ShrincsSecurity.Ideal.ClassicalDspr.Figures

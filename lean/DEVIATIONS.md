@@ -45,8 +45,8 @@ Each departure is classified as one of:
 | M Theorem 4.1 (classical) | `Shrincs.theorem_4_1_full`, `theorem_4_1_full_of_ud_le`, `corollary_4_1_full`, `Shrincs.claim_4_16`; Stage-1-full-precomputing variant `Complexity.theorem_4_1_full_precomp` + `Complexity.claim_4_15_precomp` + Stage-2 `Th_λ`-evaluation bounds `Complexity.theorem_4_1_stateful_stage2Bounds` (`ξ̃_sf ≤ ξ + 497`) and `Complexity.theorem_4_1_stateless_stage2Bounds` (`ξ̃_sl ≤ ξ + 2741`) (plus backwards-compatible `StatelessBound` forms `theorem_4_1`, `theorem_4_1_of_ud_le`, `corollary_4_1`) | Conjecture 3.1, digest encoding injective (`yToBytes`), message encoding injective (`enc.Injective`), `[Nontrivial Msg]`, static `(qh₁, qh₂)` split, hedged stateless mode; tracks worst-case `Th_λ` oracle-evaluation counts (`ξ̃_sf ≤ ξ + V_sf`, `ξ̃_sl ≤ ξ + V_sl`) and Stage-1 `O_coll` query counts (not non-hash RAM/circuit overhead; §4.6) |
 | M Theorem 4.3 (standalone SLH-DSA, `[HK22]`) | `Slhdsa.theorem_4_3`, `theorem_4_3_of_ud_le`, `slhdsaScheme_perfectlyComplete`, `Complexity.theorem_4_3_stage2Bounds` (`ξ̃_sl ≤ ξ + V_sl = ξ + 2741`), lazy-cached `PRF` variant `Complexity.theorem_4_3_lazy` | digest encoding injective (`yToBytes`), message encoding injective (`enc.Injective`), hedged pure mode, standard model for `Th_λ` and `H_msg^sl` (`ITSR`); tracks worst-case `Th_λ` oracle-evaluation counts (not non-hash RAM/circuit overhead; §4.6) |
 | M Lemma 5.1 (verification query counts) | `Scheme.VerifyCount.*`, `Concrete.Vsf_bounds_fxmssVerify`, `Concrete.Vsl_bounds_slVerify` | stateful path proved on explicit-query `fxmssPkFromSigM` (`simulateQ_fxmssPkFromSigM = Fxmss.pkFromSig`); stateless path proved on `SLHDSA.GeneralScheme.verifyInternalM` (`shrincs_verify_stateless_eq_simulateQ = Shrincs.verify`) (§4.7) |
-| M §6 classical and quantum figures | `Concrete/`, `Concrete/Quantum/` | evaluation of Table 6/7 sums; the SM-DSPR row is the document's conjecture (§2, §4.7) |
-| M Theorem 4.1, end to end in the classical ideal model | `Ideal.theorem_4_1_ideal_all` and corollaries `theorem_4_1_ideal_all_le_boundG`, `_le_fullBound`, `_le_fullBoundSharp`, figure `Ideal.Extend.figure_boundG` (122.23 bits); intermediate forms `theorem_4_1_ideal_full`, `theorem_4_1_ideal` | SM-DSPR conjecture (`Games.DsprConj`); Conjecture 3.1 replaced by `ε_gc` (Lemma 3.2); paper's budget (`q_s^sl ≤ 2^40`, any `q_s`, `L`); every oracle at any seed / key in both stages (§4.8) |
+| M §6 classical and quantum figures | `Concrete/`, `Concrete/Quantum/` | evaluation of Table 6/7 sums; the document conjectures the SM-DSPR row (§2, §4.7). See §4.8 for the classical ideal proof |
+| M Theorem 4.1, end to end in the classical ideal model | `Ideal.theorem_4_1_ideal_all` and corollaries `theorem_4_1_ideal_all_le_boundG`, `_le_fullBound`, `_le_fullBoundSharp`, figure `Ideal.Extend.figure_boundG` (122.23 bits); intermediate forms `theorem_4_1_ideal_full`, `theorem_4_1_ideal` | Classical `Games.DsprConj` proved in `Ideal.ClassicalDspr` for the ideal game; Conjecture 3.1 replaced by `ε_gc` (Lemma 3.2); paper's budget (`q_s^sl ≤ 2^40`, any `q_s`, `L`); every oracle at any seed / key in both stages (§4.8) |
 | M Lemma C.8 (quantum ZeroDist) | `Undetectability.ZeroDist.Adaptive.advantage_le_of_lossless` | the document's halting assumption (Remark C.1); stage 2 as effect (§5.2) |
 | M Lemmas C.1, C.3, C.5; Corollaries C.1, C.3 (QROM) | `Undetectability.ReproQrom.*` (`lemmaC3_both_sharp`, `lemmaC3_half`, `lemmaC3_one`, `lemmaC1`, `corollaryC1`, `diReproProb_eq_reproProb_filterRun`, `diRepro_corollaryC3`); real algebra in `Undetectability.ReproHalf.*` | multi-stage unitary QROM circuit model (`ReproProg`/`DIReproProg`) with fixed per-stage query counts `q : Fin (R + 1) → ℕ` over any finite `[AddCommGroup Y]` (§5.2); no quantum lifting of `B₁`/`B₁⁺` |
 | U Lemmas 1, 2, 3 (endpoint), 7, 8, 10, 11, 13, 14, 15; Theorems 9, 16; Corollary 12 | `Undetectability/` (`TwoStageAdversary.smUdAdv_le`, `smUdAdv_le_xor`, `lemma10`, `lemma11`, `corollary12`) | quantum combs with static `(q₁, q₂)` split (§5.1); `lemma11` uses bare `hopAccept` rather than a comb (§5.1); Lemma 10 and Corollary 12 proved unconditionally for any `[AddCommGroup N]` via the polynomial method (§5.1) |
@@ -61,7 +61,7 @@ Each of these is an explicit hypothesis of the theorems that use it.
 |---|---|---|
 | M Theorem 4.3 (standalone SLH-DSA) / Claim 4.16 (stateless route of Theorem 4.1) | M p. 49: "We quote that bound, restated under the accounting of Section 4.3; its proof is in [HK22]." Claim 4.16 applies the [HK22] reductions, augmented. | **Both Theorem 4.3 and Claim 4.16 are now proved unconditionally in Lean** (`Slhdsa.theorem_4_3`, `Slhdsa.theorem_4_3_of_ud_le`, `Shrincs.claim_4_16`, `Slhdsa.postPrf_bound`), discharging `StatelessBound` in `Shrincs.theorem_4_1_full`, `theorem_4_1_full_of_ud_le`, and `corollary_4_1_full` with all explicit `[HK22]` summands (under `yToBytes` injectivity and `enc.Injective`; §4.6). Only the backwards-compatible `theorem_4_1` alias still accepts abstract `StatelessBound A εsl`. |
 | M Conjecture 3.1 | Stated as a conjecture; Theorems 4.1 and 4.2 assume it. Lemma 3.2 bounds its failure only in the ideal model. | `GrindComplete pr` hypothesis. Lemma 3.2 is proved separately (`epsGc_shrincs_lt : < 2^-994`). |
-| M SM-DSPR row of Table 6 | Conjectured (M p. 77). | `Concrete/`: the stateless and full sums take `dspr` as an argument; the figures use `dsprRow`, and `slSum_le_slBound` holds for any smaller value. |
+| M SM-DSPR row of Table 6 | Conjectured (M p. 77). | `Concrete/`: the stateless and full sums take `dspr` as an argument; the figures use `dsprRow`, and `slSum_le_slBound` holds for any smaller value. `Ideal.ClassicalDspr.conjecture` supplies the row for the classical ideal game (§4.8). |
 | M Conjecture 4.1 (collection oracle harmless) | Conjecture | Not assumed. Stage-1 `O_coll` query counts are formally bounded for the tree builders (`Complexity.slVirtualTreeM_totalQueryBound`, `slChainM_totalQueryBound`, `buildHybTreeM_totalQueryBound`, `sfPrecompM_totalQueryBound`), while VCVio's collection games enforce no cap on collection queries (§4.5–4.6). |
 
 ---
@@ -168,8 +168,8 @@ document's `2^-h`; `Concrete.theta_fin_two_pow`).
   every `Prop`, bounded search), PRF `≤ q/|K|`, SM-UD `≤ (q₁+q₂)/|M|`, SM-PRE
   `≤ (q+1)/|N| + (q+1)/|M|`. With the collection oracle: `SmTcr.collSucc_le`,
   `STcrProp.collSucc_le` give `(q₂+1)/|N| + 3q₁/|P|` (Lemma 4.1 plus the stand-alone bound). The
-  SM-TCR and S-TCR(Prop) rows are sharper than Table 6 (`succ_le_table6`); see §7.3 item 15. SM-DSPR stays
-  the paper's conjecture.
+  SM-TCR and S-TCR(Prop) rows are sharper than Table 6 (`succ_le_table6`); see §7.3 item 15. For classical SM-DSPR
+  at the ideal `F` member, see §4.8.
 - **Lemma 4.1 (i). Route; scope.** Proved as
   `Pr[collection game] ≤ Pr[stand-alone game](A′) + 2q/|P|` for any property satisfying
   `Discipline`, with `q` the first-stage evaluations (the document's `ξ`):
@@ -510,7 +510,7 @@ Quantum: Table 5, Claims 6.1–6.4, Remark 6.1, the abstract's `2^58.0–2^59.2`
 - **Sharpened figures (`Concrete/Sharp/`).** The same sums with (a) the sharp SM-TCR and
   S-TCR(Prop) rows and (b) `w − 2 = 14` SM-UD terms, which is what the Lean theorems carry
   (`Σ_{γ < w−2}`; the paper relaxes Claim 4.4's `w − 2` to `w`), every other row and convention
-  unchanged, including the SM-DSPR conjecture:
+  unchanged, including the paper's SM-DSPR row:
 
   | Path | Paper (p. 76) | Sharp rows (certified) | Closed form |
   |---|---|---|---|
@@ -555,9 +555,17 @@ vacuity.
 - **Conjecture 4.1 not needed.** In the ideal model the reductions' collection queries are free
   (they evaluate the hidden tables at tweaks disjoint from the challenge tweaks); only first-stage
   direct queries would pay `q₁/|P|`, and there are none.
-- **SM-DSPR.** Hypothesis `Games.DsprConj`: the paper's conjectured row for every SM-DSPR adversary
-  at `idealPr` whose second stage reads the tables only through its `≤ q` queries. The restriction
-  is necessary: the seed carries the tables, so without it an adversary could read them.
+- **Classical SM-DSPR.** `Ideal.ClassicalDspr.power_bound` proves `Games.DsprConj` for
+  the `.F` member at `idealPr`. The same in-range challenge and hidden-table access conditions
+  apply. Let `N = |Y|`, `q` bound the second-stage `Th` queries and `r = max(0, N − 1 − q)`.
+  The first-stage collection and challenge handlers reserve disjoint tweaks in either order.
+  Every accepted target retains at least `r` unread alternatives, including the target selected
+  after the second stage. Filling them after the index and guess are fixed preserves the
+  distributions of both VCVio scores. A positive prediction matches the same-index baseline.
+  A negative one gains only if the target is unique. Counting independent uniform completions
+  gives `max(0, 2(1 − 1/N)^r − 1) ≤ (q + 1)/N`, an upper bound for every target cap.
+  `quarter` gives zero advantage for `N ≥ 64` and `4q ≤ N`. The classical proof uses no
+  direct first-stage access to the hidden table outside the game interfaces.
 - **Adversary class: oracles at any seed, in both stages (`Ideal/Extend/`).** `IdealForgerG` may
   query `Th_λ` (incl. `H_grind`), `H_msg^sl` and `H_msg^sf` at any seed, in the structure phase
   (`chooseShape`, before key generation) and in the signing phase; the faithful game `trueSuccG`
@@ -582,7 +590,14 @@ vacuity.
   `boundG ξ = (54ξ + 81722)/2^128 + itsrSl(ξ+1) + (ξ+12)/2^256` (slope 51 from the rows and the two
   `ξ/|K|` terms, plus 3 from `q₁/|K|`). `figure_boundG`: log₂ ξ* ∈ [122.23, 122.24], value at ξ = 0
   in [−111.69, −111.68]; `gain_boundG_paper` (+0.76 to +0.77 bits over 121.47) and
-  `gain_boundG_sharp` (+0.24 to +0.25 over the sharp sum). Rests on the SM-DSPR conjecture.
+  `gain_boundG_sharp` (+0.24 to +0.25 over the sharp sum). `ClassicalDspr.numerical`
+  supplies the classical row to the existing theorem.
+- **Removing the DSPR term from the numerical bound.** `ClassicalDspr.tighter` keeps the
+  ITSR and digest terms and replaces `54ξ + 81722` by `52ξ + 76239`. The reduction uses
+  `q = ξ + 2741`. When `4q ≤ 2^128` the advantage is zero. Otherwise the smaller expression
+  already exceeds one. `ClassicalDspr.figure52` certifies log₂ ξ* in [122.29, 122.30] and
+  the logarithm of the value at zero in [−111.79, −111.78]. `improvement` bounds the change
+  in log₂ ξ* from `boundG` between 0.05 and 0.06.
 - **Remark F.1** (the digest-to-index map has equal fibres) is proved (`Ideal/ItsrMap.lean`).
 
 ---
