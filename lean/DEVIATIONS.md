@@ -571,8 +571,23 @@ vacuity.
   the same `ξ`. The faithful game `trueSuccA` differs from the session-seed game only if a keyed
   query in either stage hits an honest key index, so the existing `ξ/|K| + ξ/|K|` covers both
   stages (`Ideal/Extend/All/Compare.lean`); `theorem_4_1_ideal_all` has the same bound as
-  `theorem_4_1_ideal_full`. No narrowing of the adversary class remains (signing is unavailable
-  in the structure phase because no keys exist yet).
+  `theorem_4_1_ideal_full`. `IdealForgerA` fixes each first-stage allowance before the run.
+  Signing is unavailable in the structure phase.
+- **Adaptive allocation between stages.** The alternative
+  [`Ideal.Pathwise.Plan`](ShrincsSecurity/Ideal/Extend/Pathwise/Stages.lean) retains the
+  shape conditions and allows a program to decide when to switch based on earlier replies.
+  `measured` counts the five direct query families across both stages and counts signing
+  calls and their stateless subset separately. `erase_measured` recovers the original
+  experiment. For each successful run require at most `ξ` calls per direct family, at most
+  `q_s` signing calls and at most `qsl ≤ 2^40` stateless signing calls.
+  [`pathwise_bound`](ShrincsSecurity/Ideal/Extend/Pathwise/Theorem.lean) then gives
+  `Extend.boundG ξ` under the same numerical hypotheses. Its proof stops before the first
+  excess query and uses the actual first-stage log lengths to bound the remaining keyed calls.
+  `within_bound` bounds the joint probability of success and meeting the caps even for
+  programs that sometimes exceed them. `actual_game` applies the three numerical bounds
+  directly to `trueSuccA` using a total of at most `ξ` direct calls on successful runs.
+  [`Test.recovered`](ShrincsSecurity/Ideal/Extend/Pathwise/Schedule.lean) uses `ξ = 2`
+  for the example with stage counts (2, 0) or (1, 1). A fixed allocation needs three.
 - **Signing budget.** `IdealForgerXS` / `IdealForgerG` / `IdealForgerA` carry a separate stateless
   cap `qsl`, and the ITSR term is evaluated at `p = qsl` (`itsr_lift_le_cap`); the corollaries take
   the paper's budget:

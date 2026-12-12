@@ -52,6 +52,16 @@ document's result and the Lean declaration that proves it. Every declaration dep
 | Main, Thm 4.1 + §6 | Theorem 4.1 end to end in the classical ideal model at the paper's budget (`q_s^sl ≤ 2^40`), every oracle (incl. `PRF`, `PRF_msg`) at any seed / key in both stages: success ≤ an explicit sum of proved generic bounds, ≤ the paper's `fullBound` (121.47 bits), ≤ the sharpened sum (121.99 bits); own closed form certified at 122.23 bits; Conjecture 3.1 replaced by `ε_gc`; SM-DSPR conjecture as hypothesis | `Ideal.theorem_4_1_ideal_all`, `theorem_4_1_ideal_all_le_boundG`, `_le_fullBound`, `_le_fullBoundSharp`, `Ideal.Extend.figure_boundG` (`ShrincsSecurity/Ideal/`) | done (see `DEVIATIONS.md` §4.8) |
 | — | Evidence for `DEVIATIONS.md` and `notes/paper-issues.md` | `ShrincsSecurity/Evidence/` | done |
 
+### Sharing a query budget between stages
+
+[`Ideal.Pathwise.pathwise_bound`](ShrincsSecurity/Ideal/Extend/Pathwise/Theorem.lean)
+allows adaptive allocation of each direct query budget between stages. It suffices to
+check the cumulative counts on successful runs. `actual_game` also gives all three
+numerical conclusions for the original `trueSuccA` at a bound on the total number of
+direct calls. The [two-call example](ShrincsSecurity/Ideal/Extend/Pathwise/Schedule.lean)
+covers a schedule that needs three units under the fixed stage allowances. See §4.8
+of [`DEVIATIONS.md`](DEVIATIONS.md) for the precise caps.
+
 ## Assumption ledger
 
 The documents' bounds rest on assumptions that are not theorems. The formalisation keeps each one
